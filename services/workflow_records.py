@@ -1,0 +1,60 @@
+"""跨数据集、训练和识别页面共享的工作流记录结构。"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class SampleRecord:
+    """后续流程页面统一使用的样本记录。"""
+
+    sample_id: str
+    source_type: str
+    raw_file_path: str
+    sample_file_path: str
+    label_type: str
+    label_individual: str
+    sample_rate_hz: float
+    center_frequency_hz: float
+    data_format: str
+    sample_count: int
+    device_id: str
+    start_sample: int
+    end_sample: int
+    status: str = "已标注"
+    source_name: str = ""
+
+    @property
+    def raw_file_name(self) -> str:
+        """返回紧凑表格里展示的源文件名。"""
+
+        return Path(self.raw_file_path).name
+
+    @property
+    def sample_file_name(self) -> str:
+        """返回生成后的样本文件名。"""
+
+        return Path(self.sample_file_path).name
+
+    @property
+    def source_label(self) -> str:
+        """返回适合界面展示的样本来源标签。"""
+
+        return {
+            "local_preprocess": "预处理输出",
+        }.get(self.source_type, "未知来源")
+
+
+@dataclass(frozen=True)
+class DatasetVersionRecord:
+    """数据集页和训练页共用的数据集版本摘要。"""
+
+    version_id: str
+    task_type: str
+    sample_count: int
+    strategy: str
+    created_at: str
+    source_summary: str
+    label_counts: dict[str, int] = field(default_factory=dict)
